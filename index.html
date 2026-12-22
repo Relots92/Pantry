@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pantry & Baking Live Tracker</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-2: #f4efe6;
+      --text: #231f1b;
+      --muted: #6b6259;
+      --border: #e5ddd0;
+      --accent: #b85d2b;
+      --accent-hover: #9c4c20;
+      --accent-soft: #fdf0e8;
+      --ok: #2d6a4f;
+      --ok-soft: #e8f5ee;
+      --warn: #9a6700;
+      --warn-soft: #fef6e0;
+      --bad: #b42318;
+      --bad-soft: #fef3f2;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(35, 31, 27, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 247, 242, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card + .card { margin-top: 14px; }
+
+    h2, h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field { margin-bottom: 10px; }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--surface-2); }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+
+    button.ok {
+      background: var(--ok-soft);
+      border-color: #b7dfc9;
+      color: var(--ok);
+    }
+
+    button.danger {
+      background: var(--bad-soft);
+      border-color: #fecdca;
+      color: var(--bad);
+    }
+
+    button.small { padding: 5px 9px; font-size: 0.8rem; }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Embed-safe custom dropdown */
+    .c-select { position: relative; }
+    .c-select-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface);
+      font-weight: 500;
+    }
+    .c-select-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 40;
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .c-select.open .c-select-menu { display: block; }
+    .c-select-opt {
+      padding: 8px 11px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .c-select-opt:hover, .c-select-opt.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .item-title { font-weight: 700; font-size: 0.98rem; }
+    .meta { font-size: 0.83rem; color: var(--muted); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.bad { background: var(--bad-soft); color: var(--bad); }
+
+    .empty {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(25, 20, 15, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+    }
+
+    .check-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .manual-ing-row {
+      display: grid;
+      grid-template-columns: 80px 92px 1fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    code.inline {
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-size: 0.82em;
+    }
+
+    pre.codebox {
+      background: #1f1b18;
+      color: #f7efe6;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    video {
+      width: 100%;
+      max-height: 260px;
+      border-radius: 10px;
+      background: #111;
+      object-fit: cover;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top-bar">
+        <div>
+          <h1>Pantry &amp; Baking Live Tracker</h1>
+          <p class="subtitle">Live inventory, fractions, butter/pack conversions, recipe deductions &amp; UPC lookup</p>
+        </div>
+        <div class="btn-row">
+          <button id="btnExportJson" class="small">Export JSON</button>
+          <button id="btnImportJson" class="small">Import JSON</button>
+          <input id="fileImportJson" type="file" accept="application/json" class="hidden" />
+          <button id="btnClearAll" class="danger small">Clear All Data</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="pantry">Pantry (<span id="countPantry">0</span>)</button>
+        <button class="tab" data-tab="recipes">Recipes &amp; Deduct (<span id="countRecipes">0</span>)</button>
+        <button class="tab" data-tab="shopping">Shopping List (<span id="countShopping">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- PANTRY TAB -->
+    <section id="tab-pantry" class="grid-2">
+      <div>
+        <div class="card">
+          <div class="btn-row" style="justify-content: space-between; margin-bottom: 10px;">
+            <h2 style="margin:0;">Add / Restock Item</h2>
+            <button type="button" id="btnOpenUpc" class="small">Scan / Enter UPC</button>
+          </div>
+          <form id="pantryForm">
+            <div class="field">
+              <label for="itemName">Ingredient Name</label>
+              <input id="itemName" required placeholder="e.g., Salted butter, Bread flour" />
+            </div>
+            <div class="row-3">
+              <div>
+                <label for="itemQty">Amount (fractions OK)</label>
+                <input id="itemQty" required placeholder="e.g., 3/4, 1 1/2, 4" inputmode="decimal" />
+              </div>
+              <div>
+                <label>Unit</label>
+                <div id="unitSelectWrap"></div>
+              </div>
+              <div>
+                <label>Category</label>
+                <div id="catSelectWrap"></div>
+              </div>
+            </div>
+            <div id="packSizeRow" class="row hidden">
+              <div>
+                <label for="packQty">Items per pkg (optional)</label>
+                <input id="packQty" placeholder="e.g., 4" inputmode="decimal" />
+              </div>
+              <div>
+                <label>Pack unit</label>
+                <div id="packUnitSelectWrap"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="itemThreshold">Low-stock alert threshold (optional, in selected unit)</label>
+              <input id="itemThreshold" placeholder="e.g., 1/2" inputmode="decimal" />
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="primary">Add / Merge to Pantry</button>
+              <button type="button" id="btnClearForm" class="small">Clear</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="toolbar">
+            <input id="pantrySearch" placeholder="Search ingredients..." style="flex:1; min-width:180px;" />
+            <button type="button" class="small" data-filter="all" id="filterAll">All</button>
+            <button type="button" class="small" data-filter="low" id="filterLow">Low / Out</button>
+          </div>
+          <div id="pantryList" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECIPES TAB -->
+    <section id="tab-recipes" class="grid-2 hidden">
+      <div>
+        <div class="card">
+          <h2>Create / Import Recipe</h2>
+          <div class="field">
+            <label for="recipeName">Recipe Name</label>
+            <input id="recipeName" placeholder="e.g., Garlic Butter Dinner Rolls" />
+          </div>
+
+          <div class="field">
+            <label for="recipeUrl">Import from Recipe URL (uses proxy/Worker)</label>
+            <div class="btn-row">
+              <input id="recipeUrl" placeholder="https://example.com/recipe" style="flex:1;" />
+              <button type="button" id="btnFetchUrl" class="small">Fetch</button>
+            </div>
+            <div class="btn-row" style="margin-top:6px;">
+              <input id="proxyUrl" placeholder="Optional Cloudflare Worker URL" style="flex:1; font-size:0.82rem;" />
+              <button type="button" id="btnWorkerModal" class="small">Worker Code</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Paste Free-Text Ingredients (one per line)</label>
+            <textarea id="recipeText" placeholder="1 1/2 cup bread flour&#10;3/4 stick salted butter&#10;1/2 tsp garlic salt"></textarea>
+          </div>
+
+          <div class="field">
+            <div class="btn-row" style="justify-content: space-between; margin-bottom:6px;">
+              <label style="margin:0;">Manual Rows</label>
+              <button type="button" id="btnAddManualRow" class="small">+ Row</button>
+            </div>
+            <div id="manualRows"></div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="btnCheckRecipe" class="primary">Check Pantry</button>
+            <button type="button" id="btnSaveRecipe">Save Recipe</button>
+            <button type="button" id="btnClearRecipe" class="small">Clear</button>
+          </div>
+
+          <div class="card" style="margin-top:14px; background:var(--surface-2);">
+            <h3 style="margin-bottom:6px;">Bookmarklet Importer</h3>
+            <p class="meta" style="margin:0 0 8px;">Drag to bookmarks bar (or copy) to extract recipe ingredients on a page:</p>
+            <div class="btn-row">
+              <a id="bookmarkletLink" href="#" onclick="return false;" style="font-weight:700; color:var(--accent);">Send to Pantry</a>
+              <button type="button" id="btnCopyBookmarklet" class="small">Copy Code</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Live Ingredient Check</h2>
+          <div id="recipeCheckBox">
+            <div class="empty">Enter ingredients and click <strong>Check Pantry</strong> to see what you have left or need to buy.</div>
+          </div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button type="button" id="btnDeductRecipe" class="ok">Make Recipe (Deduct Stock)</button>
+            <button type="button" id="btnMissingToShop">Add Missing to Shopping List</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Saved Recipes</h2>
+          <div id="savedRecipesList" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOPPING TAB -->
+    <section id="tab-shopping" class="card hidden">
+      <div class="toolbar" style="justify-content:space-between;">
+        <h2 style="margin:0;">Shopping List</h2>
+        <div class="btn-row">
+          <button type="button" id="btnCopyShop" class="small">Copy List</button>
+          <button type="button" id="btnAddShopManual" class="small">+ Add Item</button>
+        </div>
+      </div>
+      <div id="shoppingList" class="list"></div>
+    </section>
+  </main>
+
+  <!-- UPC MODAL -->
+  <div id="upcModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="btn-row" style="justify-content:space-between; margin-bottom:10px;">
+        <h3 style="margin:0;">UPC Barcode Scanner &amp; Lookup</h3>
+        <button type="button" id="btnCloseUpc" class="small">Close</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button type="button" id="btnStartCam" class="primary small">Start Camera</button>
+        <button type="button" id="btnStopCam" class="small">Stop Camera</button>
+      </div>
+      <video id="upcVideo" class="hidden" playsinline muted></video>
+      <div class="field" style="margin-top:10px;">
+        <label for="upcInput">Or enter UPC / EAN barcode (8–14 digits)</label>
+        <div class="btn-row">
+          <input id="upcInput" placeholder="e.g., 041331123456" inputmode="numeric" style="flex:1;" />
+          <button type="button" id="btnLookupUpc" class="primary small">Look Up</button>
+        </div>
+      </div>
+      <div id="upcStatus" class="meta">Uses Open Food Facts (free). Camera scan works in supported browsers over HTTPS/localhost.</div>
+    </div>
+  </div>
+
+  <!-- RESTOCK MODAL -->
+  <div id="restockModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="restockTitle">Restock Item</h3>
+      <div class="row">
+        <div>
+          <label for="restockQty">Bought quantity</label>
+          <input id="restockQty" inputmode="decimal" placeholder="e.g., 1, 3/4" />
+        </div>
+        <div>
+          <label>Unit</label>
+          <div id="restockUnitWrap"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btnConfirmRestock" class="ok">Add to Pantry &amp; Remove from List</button>
+        <button type="button" id="btnCancelRestock" class="small">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKER MODAL -->
+  <div id="workerModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="btn-row" style="justify-content:space-between; margin-bottom:8px;">
+        <h3 style="margin:0;">Free Cloudflare Worker CORS Proxy</h3>
+        <button type="button" id="btnCloseWorker" class="small">Close</button>
+      </div>
+      <p class="meta">Deploy in Cloudflare Workers (free tier), then paste your Worker URL into the proxy box.</p>
+      <pre class="codebox">export default {
+  async fetch(request) {
+    const url = new URL(request.url).searchParams.get("url");
+    if (!url) return new Response("Missing url", { status: 400 });
+    const res = await fetch(url, { headers: { "User-Agent": "PantryApp/1.0" } });
+    const html = await res.text();
+    return new Response(html, {
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Access-Control-Allow-Origin": "*"
+      }
+    });
+  }
+};</pre>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "pantry_baking_live_v3";
+    const PROXY_KEY = "pantry_baking_cors_proxy_v1";
+
+    const UNITS = ["oz", "lb", "g", "cup", "tbsp", "tsp", "ml", "pkg", "stick", "ea"];
+    const CATEGORIES = ["Baking", "Dairy", "Spices", "Pantry", "Produce", "Oils & Condiments", "Other"];
+
+    const WEIGHT_TO_G = { g: 1, oz: 28.3495, lb: 453.592 };
+    const VOL_TO_ML = { ml: 1, tsp: 4.92892, tbsp: 14.7868, cup: 236.588 };
+
+    function getBlankState() {
+      return {
+        items: [],
+        recipes: [],
+        shopping: [],
+        draftName: "",
+        draftText: "",
+        draftManual: [{ qty: "", unit: "cup", name: "" }]
+      };
+    }
+
+    let state = loadState();
+    let activeFilter = "all";
+    let lastCheckResult = [];
+    let restockTargetId = null;
+    let camStream = null;
+    let camTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getBlankState();
+        const parsed = JSON.parse(raw);
+        return { ...getBlankState(), ...parsed };
+      } catch {
+        return getBlankState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateCounts();
+    }
+
+    function parseQty(val) {
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      const s = String(val || "").trim();
+      if (!s) return 0;
+      const parts = s.split(/\s+/);
+      let total = 0;
+      for (const p of parts) {
+        if (p.includes("/")) {
+          const [a, b] = p.split("/").map(Number);
+          if (b) total += a / b;
+        } else {
+          const n = Number(p);
+          if (Number.isFinite(n)) total += n;
+        }
+      }
+      return Number.isFinite(total) ? total : 0;
+    }
+
+    function formatQty(num) {
+      if (!Number.isFinite(num) || num === 0) return "0";
+      const rounded = Math.round(num * 100) / 100;
+      return String(rounded);
+    }
+
+    function normName(name) {
+      return String(name || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function isButter(name) {
+      return normName(name).includes("butter");
+    }
+
+    function convertQty(qty, fromUnit, toUnit, itemName = "", packQty = 0, packUnit = "") {
+      if (fromUnit === toUnit) return qty;
+
+      // Butter smart conversions: 1 pkg = 4 sticks = 16 oz = 2 cups = 32 tbsp
+      if (isButter(itemName)) {
+        const toStick = {
+          stick: 1,
+          pkg: 4,
+          lb: 4,
+          oz: 1 / 4,
+          g: 1 / 113.398,
+          cup: 2,
+          tbsp: 1 / 8,
+          tsp: 1 / 24
+        };
+        const fromStick = {
+          stick: 1,
+          pkg: 0.25,
+          lb: 0.25,
+          oz: 4,
+          g: 113.398,
+          cup: 0.5,
+          tbsp: 8,
+          tsp: 24
+        };
+        if (fromUnit in toStick && toUnit in fromStick) {
+          return qty * toStick[fromUnit] * fromStick[toUnit];
+        }
+      }
+
+      // Custom pack conversion
+      if (packQty > 0 && packUnit) {
+        if (fromUnit === "pkg" && toUnit === packUnit) return qty * packQty;
+        if (fromUnit === packUnit && toUnit === "pkg") return qty / packQty;
+      }
+
+      if (fromUnit in WEIGHT_TO_G && toUnit in WEIGHT_TO_G) {
+        return (qty * WEIGHT_TO_G[fromUnit]) / WEIGHT_TO_G[toUnit];
+      }
+      if (fromUnit in VOL_TO_ML && toUnit in VOL_TO_ML) {
+        return (qty * VOL_TO_ML[fromUnit]) / VOL_TO_ML[toUnit];
+      }
+      return null;
+    }
+
+    // Custom embed-safe dropdown builder
+    function createCustomSelect(container, options, initialValue, onChange) {
+      container.innerHTML = "";
+      const wrap = document.createElement("div");
+      wrap.className = "c-select";
+      let value = initialValue || options[0];
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "c-select-btn";
+      btn.innerHTML = `<span>${value}</span><span>▾</span>`;
+
+      const menu = document.createElement("div");
+      menu.className = "c-select-menu";
+
+      options.forEach((opt) => {
+        const div = document.createElement("div");
+        div.className = "c-select-opt" + (opt === value ? " active" : "");
+        div.textContent = opt;
+        div.addEventListener("click", (e) => {
+          e.stopPropagation();
+          value = opt;
+          btn.firstElementChild.textContent = opt;
+          menu.querySelectorAll(".c-select-opt").forEach((el) => el.classList.toggle("active", el.textContent === opt));
+          wrap.classList.remove("open");
+          onChange(opt);
+        });
+        menu.appendChild(div);
+      });
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.querySelectorAll(".c-select.open").forEach((el) => { if (el !== wrap) el.classList.remove("open"); });
+        wrap.classList.toggle("open");
+      });
+
+      wrap.append(btn, menu);
+      container.appendChild(wrap);
+
+      return {
+        getValue: () => value,
+        setValue: (v) => {
+          if (!options.includes(v)) return;
+          value = v;
+          btn.firstElementChild.textContent = v;
+          menu.querySelectorAll(".c-select-opt").forEach((el) => el.classList.toggle("active", el.textContent === v));
+        }
+      };
+    }
+
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".c-select.open").forEach((el) => el.classList.remove("open"));
+    });
+
+    const unitSelect = createCustomSelect(document.getElementById("unitSelectWrap"), UNITS, "oz", (u) => {
+      document.getElementById("packSizeRow").classList.toggle("hidden", u !== "pkg");
+    });
+    const catSelect = createCustomSelect(document.getElementById("catSelectWrap"), CATEGORIES, "Baking", () => {});
+    const packUnitSelect = createCustomSelect(document.getElementById("packUnitSelectWrap"), UNITS, "stick", () => {});
+    const restockUnitSelect = createCustomSelect(document.getElementById("restockUnitWrap"), UNITS, "oz", () => {});
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.tab;
+        ["pantry", "recipes", "shopping"].forEach((name) => {
+          document.getElementById("tab-" + name).classList.toggle("hidden", name !== target);
+        });
+        renderAll();
+      });
+    });
+
+    function addOrMergePantryItem({ name, qty, unit, category = "Baking", threshold = 0, packQty = 0, packUnit = "" }) {
+      const cleanName = name.trim();
+      if (!cleanName || qty <= 0) return;
+      const key = normName(cleanName);
+      const existing = state.items.find((it) => normName(it.name) === key);
+
+      if (existing) {
+        const converted = convertQty(qty, unit, existing.unit, existing.name, existing.packQty, existing.packUnit);
+        if (converted !== null) {
+          existing.qty += converted;
+        } else {
+          existing.qty += qty;
+          existing.unit = unit;
+        }
+        if (packQty > 0) {
+          existing.packQty = packQty;
+          existing.packUnit = packUnit;
+        }
+        if (threshold > 0) existing.threshold = threshold;
+      } else {
+        state.items.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          name: cleanName,
+          qty,
+          unit,
+          category,
+          threshold,
+          packQty,
+          packUnit
+        });
+      }
+      saveState();
+      renderPantry();
+    }
+
+    document.getElementById("pantryForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("itemName").value;
+      const qty = parseQty(document.getElementById("itemQty").value);
+      const unit = unitSelect.getValue();
+      const category = catSelect.getValue();
+      const threshold = parseQty(document.getElementById("itemThreshold").value);
+      const packQty = unit === "pkg" ? parseQty(document.getElementById("packQty").value) : 0;
+      const packUnit = unit === "pkg" ? packUnitSelect.getValue() : "";
+      if (!name.trim() || qty <= 0) return;
+      addOrMergePantryItem({ name, qty, unit, category, threshold, packQty, packUnit });
+      clearPantryForm();
+    });
+
+    function clearPantryForm() {
+      document.getElementById("itemName").value = "";
+      document.getElementById("itemQty").value = "";
+      document.getElementById("itemThreshold").value = "";
+      document.getElementById("packQty").value = "";
+      unitSelect.setValue("oz");
+      catSelect.setValue("Baking");
+      document.getElementById("packSizeRow").classList.add("hidden");
+    }
+    document.getElementById("btnClearForm").addEventListener("click", clearPantryForm);
+
+    document.getElementById("pantrySearch").addEventListener("input", renderPantry);
+    document.getElementById("filterAll").addEventListener("click", () => { activeFilter = "all"; renderPantry(); });
+    document.getElementById("filterLow").addEventListener("click", () => { activeFilter = "low"; renderPantry(); });
+
+    function renderPantry() {
+      const q = normName(document.getElementById("pantrySearch").value);
+      const list = document.getElementById("pantryList");
+      const filtered = state.items.filter((it) => {
+        const matchesQ = !q || normName(it.name).includes(q) || normName(it.category).includes(q);
+        const isLow = it.qty <= 0 || (it.threshold > 0 && it.qty <= it.threshold);
+        return matchesQ && (activeFilter === "all" || isLow);
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty">No pantry items yet. Add an ingredient on the left or scan a UPC barcode.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((it) => {
+        const status = it.qty <= 0 ? "bad" : (it.threshold > 0 && it.qty <= it.threshold ? "warn" : "ok");
+        const label = status === "bad" ? "Out" : (status === "warn" ? "Low" : "On Hand");
+        const packNote = it.packQty > 0 ? ` · ${it.packQty} ${it.packUnit}/pkg` : "";
+        return `
+          <div class="item">
+            <div>
+              <div class="item-title">${escapeHtml(it.name)} <span class="badge ${status}">${label}</span></div>
+              <div class="meta">${formatQty(it.qty)} ${it.unit} · ${escapeHtml(it.category)}${packNote}</div>
+            </div>
+            <div class="btn-row">
+              <button class="small" onclick="adjustItem('${it.id}', -0.25)">-1/4</button>
+              <button class="small" onclick="adjustItem('${it.id}', 1)">+1</button>
+              <button class="small danger" onclick="deleteItem('${it.id}')">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.adjustItem = (id, delta) => {
+      const it = state.items.find((x) => x.id === id);
+      if (!it) return;
+      it.qty = Math.max(0, it.qty + delta);
+      saveState();
+      renderPantry();
+    };
+
+    window.deleteItem = (id) => {
+      state.items = state.items.filter((x) => x.id !== id);
+      saveState();
+      renderPantry();
+    };
+
+    // Recipe parsing & deduction
+    function parseIngredientLine(line) {
+      const raw = line.trim();
+      if (!raw) return null;
+      const unitRegex = new RegExp(`^((?:\\d+\\s+)?\\d+/\\d+|\\d+(?:\\.\\d+)?)\\s*(${UNITS.join("|")}|cups?|tbsps?|tsps?|ounces?|lbs?|grams?|packages?|sticks?)\\b\\s*(.*)$`, "i");
+      const m = raw.match(unitRegex);
+      if (m) {
+        const qty = parseQty(m[1]);
+        const uRaw = m[2].toLowerCase();
+        const map = { cups: "cup", cup: "cup", tbsps: "tbsp", tbsp: "tbsp", tsps: "tsp", tsp: "tsp", ounces: "oz", ounce: "oz", lbs: "lb", lb: "lb", grams: "g", gram: "g", packages: "pkg", package: "pkg", sticks: "stick", stick: "stick" };
+        const unit = map[uRaw] || uRaw;
+        return { qty, unit, name: m[3].trim() || raw };
+      }
+      return { qty: 1, unit: "ea", name: raw };
+    }
+
+    function getRecipeIngredients() {
+      const fromText = document.getElementById("recipeText").value
+        .split(/\r?\n/)
+        .map(parseIngredientLine)
+        .filter(Boolean);
+      const fromManual = Array.from(document.querySelectorAll(".manual-ing-row")).map((row) => {
+        const qty = parseQty(row.querySelector(".m-qty").value);
+        const unit = row.querySelector(".m-unit").value;
+        const name = row.querySelector(".m-name").value.trim();
+        return name ? { qty: qty || 1, unit, name } : null;
+      }).filter(Boolean);
+      return [...fromText, ...fromManual];
+    }
+
+    function renderManualRows(rows = [{ qty: "", unit: "cup", name: "" }]) {
+      const container = document.getElementById("manualRows");
+      container.innerHTML = rows.map((r) => `
+        <div class="manual-ing-row">
+          <input class="m-qty" placeholder="qty" inputmode="decimal" value="${escapeHtml(r.qty || "")}" />
+          <input class="m-unit" placeholder="unit" value="${escapeHtml(r.unit || "cup")}" />
+          <input class="m-name" placeholder="ingredient" value="${escapeHtml(r.name || "")}" />
+          <button type="button" class="small" onclick="this.parentElement.remove()">×</button>
+        </div>
+      `).join("");
+    }
+    renderManualRows();
+
+    document.getElementById("btnAddManualRow").addEventListener("click", () => {
+      const container = document.getElementById("manualRows");
+      const div = document.createElement("div");
+      div.innerHTML = `<div class="manual-ing-row"><input class="m-qty" placeholder="qty" inputmode="decimal" /><input class="m-unit" placeholder="unit" value="cup" /><input class="m-name" placeholder="ingredient" /><button type="button" class="small" onclick="this.parentElement.remove()">×</button></div>`;
+      container.appendChild(div.firstElementChild);
+    });
+
+    function checkRecipe() {
+      const ings = getRecipeIngredients();
+      const box = document.getElementById("recipeCheckBox");
+      if (!ings.length) {
+        box.innerHTML = `<div class="empty">Add ingredients first.</div>`;
+        lastCheckResult = [];
+        return;
+      }
+
+      lastCheckResult = ings.map((ing) => {
+        const match = state.items.find((it) => normName(it.name).includes(normName(ing.name)) || normName(ing.name).includes(normName(it.name)));
+        if (!match) {
+          return { ...ing, match: null, haveInReqUnit: 0, missing: ing.qty, status: "bad" };
+        }
+        const convertedHave = convertQty(match.qty, match.unit, ing.unit, match.name, match.packQty, match.packUnit);
+        if (convertedHave === null) {
+          return { ...ing, match, haveInReqUnit: match.qty, missing: ing.qty, status: "warn", unitMismatch: true };
+        }
+        const missing = Math.max(0, ing.qty - convertedHave);
+        return { ...ing, match, haveInReqUnit: convertedHave, missing, status: missing > 0 ? "warn" : "ok" };
+      });
+
+      box.innerHTML = lastCheckResult.map((r) => {
+        const note = r.unitMismatch
+          ? `Have ${formatQty(r.match.qty)} ${r.match.unit} (check unit)`
+          : `Have ${formatQty(r.haveInReqUnit)} ${r.unit}`;
+        const badge = r.status === "ok"
+          ? `<span class="badge ok">Enough</span>`
+          : (r.missing > 0 ? `<span class="badge warn">Need ${formatQty(r.missing)} ${r.unit}</span>` : `<span class="badge bad">Missing</span>`);
+        return `<div class="check-row"><div><strong>${escapeHtml(r.name)}</strong> (${formatQty(r.qty)} ${r.unit})<div class="meta">${note}</div></div><div>${badge}</div></div>`;
+      }).join("");
+    }
+
+    document.getElementById("btnCheckRecipe").addEventListener("click", checkRecipe);
+
+    document.getElementById("btnDeductRecipe").addEventListener("click", () => {
+      checkRecipe();
+      for (const r of lastCheckResult) {
+        if (!r.match || r.unitMismatch) continue;
+        const needInPantryUnit = convertQty(r.qty, r.unit, r.match.unit, r.match.name, r.match.packQty, r.match.packUnit);
+        if (needInPantryUnit !== null) {
+          r.match.qty = Math.max(0, r.match.qty - needInPantryUnit);
+        }
+      }
+      saveState();
+      renderPantry();
+      checkRecipe();
+    });
+
+    document.getElementById("btnMissingToShop").addEventListener("click", () => {
+      checkRecipe();
+      for (const r of lastCheckResult) {
+        if (r.status === "ok") continue;
+        const qty = r.missing > 0 ? r.missing : r.qty;
+        state.shopping.push({
+          id: String(Date.now() + Math.random()),
+          name: r.name,
+          qty,
+          unit: r.unit,
+          checked: false
+        });
+      }
+      saveState();
+      renderShopping();
+      alert("Added missing ingredients to Shopping List.");
+    });
+
+    document.getElementById("btnSaveRecipe").addEventListener("click", () => {
+      const name = document.getElementById("recipeName").value.trim() || "Untitled Recipe";
+      const text = document.getElementById("recipeText").value;
+      state.recipes.push({ id: String(Date.now()), name, text });
+      saveState();
+      renderRecipes();
+    });
+
+    function renderRecipes() {
+      const box = document.getElementById("savedRecipesList");
+      if (!state.recipes.length) {
+        box.innerHTML = `<div class="empty">No saved recipes yet.</div>`;
+        return;
+      }
+      box.innerHTML = state.recipes.map((r) => `
+        <div class="item">
+          <div><strong>${escapeHtml(r.name)}</strong></div>
+          <div class="btn-row">
+            <button class="small" onclick="loadRecipe('${r.id}')">Load</button>
+            <button class="small danger" onclick="deleteRecipe('${r.id}')">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.loadRecipe = (id) => {
+      const r = state.recipes.find((x) => x.id === id);
+      if (!r) return;
+      document.getElementById("recipeName").value = r.name;
+      document.getElementById("recipeText").value = r.text;
+      checkRecipe();
+    };
+
+    window.deleteRecipe = (id) => {
+      state.recipes = state.recipes.filter((x) => x.id !== id);
+      saveState();
+      renderRecipes();
+    };
+
+    document.getElementById("btnClearRecipe").addEventListener("click", () => {
+      document.getElementById("recipeName").value = "";
+      document.getElementById("recipeText").value = "";
+      renderManualRows();
+      document.getElementById("recipeCheckBox").innerHTML = `<div class="empty">Cleared.</div>`;
+    });
+
+    // URL Importer
+    const proxyInput = document.getElementById("proxyUrl");
+    proxyInput.value = localStorage.getItem(PROXY_KEY) || "";
+    proxyInput.addEventListener("change", () => localStorage.setItem(PROXY_KEY, proxyInput.value.trim()));
+
+    document.getElementById("btnFetchUrl").addEventListener("click", async () => {
+      const url = document.getElementById("recipeUrl").value.trim();
+      if (!url) return;
+      const customProxy = proxyInput.value.trim();
+      const fetchUrl = customProxy
+        ? `${customProxy}${customProxy.includes("?") ? "&" : "?"}url=${encodeURIComponent(url)}`
+        : `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+      try {
+        const res = await fetch(fetchUrl);
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        let title = "";
+        let ingredients = [];
+
+        for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) {
+          try {
+            const data = JSON.parse(script.textContent);
+            const nodes = Array.isArray(data) ? data : (data["@graph"] || [data]);
+            const recipeNode = nodes.find((n) => n && (n["@type"] === "Recipe" || (Array.isArray(n["@type"]) && n["@type"].includes("Recipe"))));
+            if (recipeNode) {
+              title = recipeNode.name || title;
+              if (Array.isArray(recipeNode.recipeIngredient)) ingredients = recipeNode.recipeIngredient;
+              break;
+            }
+          } catch {}
+        }
+
+        if (!ingredients.length) {
+          ingredients = Array.from(doc.querySelectorAll('[class*="ingredient"], [itemprop="recipeIngredient"]'))
+            .map((el) => el.textContent.trim())
+            .filter(Boolean);
+        }
+
+        if (title) document.getElementById("recipeName").value = title;
+        if (ingredients.length) {
+          document.getElementById("recipeText").value = ingredients.join("\n");
+          checkRecipe();
+        } else {
+          alert("Could not automatically extract ingredients from that page.");
+        }
+      } catch {
+        alert("Fetch failed. Try a Cloudflare Worker proxy or use the bookmarklet.");
+      }
+    });
+
+    // Bookmarklet
+    const bookmarkletCode = `javascript:(function(){const s=[...document.querySelectorAll('script[type="application/ld+json"]')].map(e=>{try{return JSON.parse(e.textContent)}catch{return null}}).flat().filter(Boolean);let list=[];for(const d of s){const g=Array.isArray(d)?d:(d['@graph']||[d]);const r=g.find(x=>x&&x['@type']&&String(x['@type']).includes('Recipe'));if(r&&Array.isArray(r.recipeIngredient)){list=r.recipeIngredient;break;}}if(!list.length)list=[...document.querySelectorAll('[itemprop="recipeIngredient"],[class*="ingredient"]')].map(el=>el.innerText.trim()).filter(Boolean);const txt=list.join('\\n');if(!txt)return alert('No ingredients found');navigator.clipboard?.writeText(txt);prompt('Copied ingredients:',txt);})();`;
+    document.getElementById("bookmarkletLink").href = bookmarkletCode;
+    document.getElementById("btnCopyBookmarklet").addEventListener("click", () => {
+      navigator.clipboard?.writeText(bookmarkletCode);
+      alert("Bookmarklet code copied.");
+    });
+
+    // Shopping list
+    function renderShopping() {
+      const box = document.getElementById("shoppingList");
+      if (!state.shopping.length) {
+        box.innerHTML = `<div class="empty">Shopping list is empty.</div>`;
+        return;
+      }
+      box.innerHTML = state.shopping.map((s) => `
+        <div class="item">
+          <div>
+            <div class="item-title">${escapeHtml(s.name)}</div>
+            <div class="meta">${formatQty(s.qty)} ${s.unit}</div>
+          </div>
+          <div class="btn-row">
+            <button class="ok small" onclick="openRestock('${s.id}')">Bought / Restock</button>
+            <button class="danger small" onclick="deleteShop('${s.id}')">Remove</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("btnAddShopManual").addEventListener("click", () => {
+      const name = prompt("Item name:");
+      if (!name) return;
+      const qty = parseQty(prompt("Quantity (fractions OK):", "1"));
+      const unit = prompt("Unit (oz, lb, g, cup, tbsp, tsp, pkg, stick, ea):", "ea") || "ea";
+      state.shopping.push({ id: String(Date.now()), name, qty: qty || 1, unit });
+      saveState();
+      renderShopping();
+    });
+
+    window.deleteShop = (id) => {
+      state.shopping = state.shopping.filter((x) => x.id !== id);
+      saveState();
+      renderShopping();
+    };
+
+    window.openRestock = (id) => {
+      const s = state.shopping.find((x) => x.id === id);
+      if (!s) return;
+      restockTargetId = id;
+      document.getElementById("restockTitle").textContent = `Restock: ${s.name}`;
+      document.getElementById("restockQty").value = formatQty(s.qty);
+      restockUnitSelect.setValue(UNITS.includes(s.unit) ? s.unit : "ea");
+      document.getElementById("restockModal").classList.remove("hidden");
+    };
+
+    document.getElementById("btnCancelRestock").addEventListener("click", () => {
+      restockTargetId = null;
+      document.getElementById("restockModal").classList.add("hidden");
+    });
+
+    document.getElementById("btnConfirmRestock").addEventListener("click", () => {
+      const s = state.shopping.find((x) => x.id === restockTargetId);
+      if (!s) return;
+      const qty = parseQty(document.getElementById("restockQty").value);
+      const unit = restockUnitSelect.getValue();
+      addOrMergePantryItem({ name: s.name, qty, unit });
+      state.shopping = state.shopping.filter((x) => x.id !== restockTargetId);
+      saveState();
+      renderShopping();
+      renderPantry();
+      document.getElementById("restockModal").classList.add("hidden");
+    });
+
+    document.getElementById("btnCopyShop").addEventListener("click", () => {
+      const txt = state.shopping.map((s) => `- ${formatQty(s.qty)} ${s.unit} ${s.name}`).join("\n");
+      navigator.clipboard?.writeText(txt || "Shopping list is empty.");
+      alert("Shopping list copied.");
+    });
+
+    // UPC Scanner & Open Food Facts Lookup
+    const upcModal = document.getElementById("upcModal");
+    document.getElementById("btnOpenUpc").addEventListener("click", () => upcModal.classList.remove("hidden"));
+    document.getElementById("btnCloseUpc").addEventListener("click", () => { stopCamera(); upcModal.classList.add("hidden"); });
+
+    document.getElementById("btnStartCam").addEventListener("click", async () => {
+      const status = document.getElementById("upcStatus");
+      if (!("BarcodeDetector" in window)) {
+        status.textContent = "BarcodeDetector isn't supported in this browser. Enter UPC manually below.";
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const video = document.getElementById("upcVideo");
+        video.srcObject = camStream;
+        video.classList.remove("hidden");
+        await video.play();
+        const detector = new BarcodeDetector({ formats: ["upc_a", "upc_e", "ean_13", "ean_8"] });
+        status.textContent = "Scanning...";
+        camTimer = setInterval(async () => {
+          try {
+            const codes = await detector.detect(video);
+            if (codes.length) {
+              const code = codes[0].rawValue;
+              document.getElementById("upcInput").value = code;
+              stopCamera();
+              lookupUpc(code);
+            }
+          } catch {}
+        }, 400);
+      } catch {
+        status.textContent = "Camera permission denied or unavailable.";
+      }
+    });
+
+    function stopCamera() {
+      clearInterval(camTimer);
+      if (camStream) camStream.getTracks().forEach((t) => t.stop());
+      camStream = null;
+      document.getElementById("upcVideo").classList.add("hidden");
+    }
+    document.getElementById("btnStopCam").addEventListener("click", stopCamera);
+
+    document.getElementById("btnLookupUpc").addEventListener("click", () => {
+      const code = document.getElementById("upcInput").value.trim();
+      if (code) lookupUpc(code);
+    });
+
+    async function lookupUpc(code) {
+      const status = document.getElementById("upcStatus");
+      status.textContent = `Looking up ${code}...`;
+      try {
+        const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`);
+        const data = await res.json();
+        if (data.status !== 1 || !data.product) {
+          status.textContent = "Product not found in Open Food Facts.";
+          return;
+        }
+        const p = data.product;
+        const name = p.product_name || p.product_name_en || `UPC ${code}`;
+        const qtyStr = p.quantity || "";
+        const parsedSize = parseProductSize(qtyStr);
+
+        document.getElementById("itemName").value = name;
+        if (parsedSize) {
+          document.getElementById("itemQty").value = formatQty(parsedSize.qty);
+          unitSelect.setValue(parsedSize.unit);
+          document.getElementById("packSizeRow").classList.toggle("hidden", parsedSize.unit !== "pkg");
+        }
+        catSelect.setValue(guessCategory(name));
+        status.textContent = `Found: ${name} (${qtyStr || "size unknown"}) — filled form.`;
+        stopCamera();
+        upcModal.classList.add("hidden");
+      } catch {
+        status.textContent = "Lookup error.";
+      }
+    }
+
+    function parseProductSize(str) {
+      const s = String(str || "").toLowerCase();
+      const multi = s.match(/(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(g|kg|oz|lb|ml|l)/i);
+      if (multi) {
+        const count = Number(multi[1]);
+        const each = Number(multi[2]);
+        const u = multi[3].toLowerCase();
+        if (u === "g") return { qty: count * each, unit: "g" };
+        if (u === "oz") return { qty: count * each, unit: "oz" };
+        if (u === "ml") return { qty: count * each, unit: "ml" };
+      }
+      const m = s.match(/(\d+(?:\.\d+)?)\s*(g|kg|oz|fl\s*oz|lb|ml|l)/i);
+      if (!m) return null;
+      const val = Number(m[1]);
+      const u = m[2].replace(/\s+/g, "").toLowerCase();
+      if (u === "kg") return { qty: val * 1000, unit: "g" };
+      if (u === "l") return { qty: val * 1000, unit: "ml" };
+      if (u === "floz") return { qty: val * 29.5735, unit: "ml" };
+      if (UNITS.includes(u)) return { qty: val, unit: u };
+      return null;
+    }
+
+    function guessCategory(name) {
+      const n = normName(name);
+      if (n.includes("butter") || n.includes("milk") || n.includes("cheese") || n.includes("cream")) return "Dairy";
+      if (n.includes("flour") || n.includes("sugar") || n.includes("yeast") || n.includes("baking")) return "Baking";
+      if (n.includes("oil") || n.includes("vinegar") || n.includes("sauce")) return "Oils & Condiments";
+      return "Pantry";
+    }
+
+    // Worker modal
+    document.getElementById("btnWorkerModal").addEventListener("click", () => document.getElementById("workerModal").classList.remove("hidden"));
+    document.getElementById("btnCloseWorker").addEventListener("click", () => document.getElementById("workerModal").classList.add("hidden"));
+
+    // Export / Import / Clear
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pantry-tracker-backup.json";
+      a.click();
+    });
+
+    document.getElementById("btnImportJson").addEventListener("click", () => document.getElementById("fileImportJson").click());
+    document.getElementById("fileImportJson").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        state = { ...getBlankState(), ...data };
+        saveState();
+        renderAll();
+      } catch {
+        alert("Invalid JSON file.");
+      }
+    });
+
+    document.getElementById("btnClearAll").addEventListener("click", () => {
+      if (!confirm("Clear all pantry items, recipes, and shopping list items?")) return;
+      state = getBlankState();
+      saveState();
+      renderAll();
+    });
+
+    function updateCounts() {
+      document.getElementById("countPantry").textContent = state.items.length;
+      document.getElementById("countRecipes").textContent = state.recipes.length;
+      document.getElementById("countShopping").textContent = state.shopping.length;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderAll() {
+      updateCounts();
+      renderPantry();
+      renderRecipes();
+      renderShopping();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
